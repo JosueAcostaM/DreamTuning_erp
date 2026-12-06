@@ -12,6 +12,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
 use Livewire\Livewire;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -51,6 +53,18 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        // Inicio de sesión con código de usuario y clave bcrypt.
+        // Un usuario con activo = false no puede entrar.
+        Fortify::authenticateUsing(function (Request $request) {
+            $usuario = User::whereRaw('lower(codigo) = ?', [Str::lower((string) $request->input('codigo'))])->first();
+
+            if ($usuario && $usuario->activo && Hash::check((string) $request->input('password'), $usuario->clave)) {
+                return $usuario;
+            }
+
+            return null;
+        });
     }
 
     /**
