@@ -3,7 +3,7 @@
 ])
 
 @if($sidebar)
-    <flux:sidebar.brand name="Dream Tuning" logo="{{ asset('images/logo.png') }}" {{ $attributes }} />
+    <flux:sidebar.brand name="Dream Tuning" logo="{{ asset('images/logo.jpg') }}" {{ $attributes }} />
 @else
-    <flux:brand name="Dream Tuning" logo="{{ asset('images/logo.png') }}" {{ $attributes }} />
+    <flux:brand name="Dream Tuning" logo="{{ asset('images/logo.jpg') }}" {{ $attributes }} />
 @endif
