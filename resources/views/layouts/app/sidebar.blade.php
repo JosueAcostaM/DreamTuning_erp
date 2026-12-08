@@ -17,7 +17,7 @@
                     </flux:sidebar.item>
 
                     @if (auth()->user()->tieneRol('ADMIN'))
-                        <flux:sidebar.item icon="cube" :href="route('inventario.productos')" :current="request()->routeIs('inventario.*')" wire:navigate>
+                        <flux:sidebar.item icon="cube" :href="route('productos.index')" :current="request()->routeIs('productos.*')" wire:navigate>
                             Inventario
                         </flux:sidebar.item>
                     @endif

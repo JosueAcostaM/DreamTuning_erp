@@ -44,6 +44,15 @@ class User extends Authenticatable
         return $this->clave;
     }
 
+    /**
+     * seg_usuario no tiene columna remember_token: sin esto, marcar
+     * "Recordarme" en el login falla con un error SQL.
+     */
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
+
     protected function id(): Attribute
     {
         return Attribute::get(fn () => $this->getKey());
