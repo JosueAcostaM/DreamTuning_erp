@@ -12,7 +12,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+        Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
 
     // Inventario: rutas -> ProductoController -> vistas Blade (resources/views/productos)
     Route::resource('productos', ProductoController::class)->except('show');
