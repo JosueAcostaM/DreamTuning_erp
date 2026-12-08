@@ -2,51 +2,93 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @property int $id
- * @property string $name
- * @property string $email
- * @property Carbon|null $email_verified_at
- * @property string $password
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property Carbon|null $two_factor_confirmed_at
- * @property string|null $remember_token
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $table = 'seg_usuario';
+
+    protected $primaryKey = 'id_seg_usuario';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'codigo', 'nombres', 'correo', 'clave', 'id_seg_rol', 'activo',
+        'name', 'email', 'password', // alias que usan las vistas del starter kit
+    ];
+
+    protected $hidden = ['clave', 'remember_token'];
+
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'activo' => 'boolean',
         ];
     }
 
+    public function getAuthPasswordName(): string
+    {
+        return 'clave';
+    }
+
+    public function getAuthPassword(): string
+    {
+        return $this->clave;
+    }
+
     /**
-     * Get the user's initials
+     * seg_usuario no tiene columna remember_token: sin esto, marcar
+     * "Recordarme" en el login falla con un error SQL.
      */
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
+
+    protected function id(): Attribute
+    {
+        return Attribute::get(fn () => $this->getKey());
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->attributes['nombres'] ?? '',
+            set: fn ($value) => ['nombres' => $value],
+        );
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->attributes['correo'] ?? '',
+            set: fn ($value) => ['correo' => $value],
+        );
+    }
+
+    protected function password(): Attribute
+    {
+        return Attribute::set(fn ($value) => ['clave' => Hash::make($value)]);
+    }
+
+    public function rol(): BelongsTo
+    {
+        return $this->belongsTo(Rol::class, 'id_seg_rol', 'id_seg_rol');
+    }
+
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->rol?->nombre, $roles, true);
+    }
+
     public function initials(): string
     {
         $initials = Str::initials($this->name, true);
