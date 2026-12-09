@@ -13,6 +13,20 @@ class Producto extends Model
 
     public $timestamps = false;
 
+    protected $fillable = [
+        'codigo', 'nombre', 'id_inv_categoria', 'marca', 'tipo_producto',
+        'unidad', 'descripcion', 'precio_costo', 'precio_venta',
+        'stock_actual', 'stock_minimo', 'visible_catalogo', 'activo',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'visible_catalogo' => 'boolean',
+            'activo' => 'boolean',
+        ];
+    }
+
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class, 'id_inv_categoria', 'id_inv_categoria');
